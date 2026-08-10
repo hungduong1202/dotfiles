@@ -65,6 +65,11 @@
       # ====== UI / UX ======
       set-option -g status-position top
 
+      # Đổi tên thanh tiêu đề của Terminal host (Ghostty)
+      set-option -g set-titles on
+      # Tên thư mục hiện tại ❖ Lệnh đang chạy (Vd: nix-config ❖ nvim)
+      set-option -g set-titles-string "✦ #{b:pane_current_path} ❖ #{pane_current_command}"
+
       # Khung (pane) bắt đầu từ 1
       set -g pane-base-index 1
       set-window-option -g pane-base-index 1
@@ -97,6 +102,9 @@
       unbind '"'
       bind - split-window -v -c "#{pane_current_path}"
       bind c new-window -c "#{pane_current_path}"
+
+      # ====== TMUX SESSIONIZER ======
+      bind-key -r f run-shell "tmux neww tmux-sessionizer"
 
       # ====== RESIZE ======
       bind -r j resize-pane -D 5

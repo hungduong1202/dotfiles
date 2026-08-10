@@ -12,6 +12,7 @@
     ./starship.nix
     ./tmux.nix
     ./mise.nix
+    ./ghostty.nix
   ];
 
   # Home Manager needs a bit of information about you and the

@@ -26,6 +26,13 @@
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.gitnexus
     just # use Justfile to simplify nix-darwin's commands
   ];
+
+  # Cài đặt Fonts
+  fonts.packages = with pkgs; [
+    nerd-fonts.jetbrains-mono
+    nerd-fonts.meslo-lg
+    nerd-fonts.fira-code
+  ];
   environment.variables.EDITOR = "nvim";
 
   # TODO To make this work, homebrew need to be installed manually, see https://brew.sh
@@ -71,6 +78,8 @@
     # TODO Feel free to add your favorite apps here.
     casks = [
       "ghostty"
+      "firefox@developer-edition"
+      "dbeaver-community"
     ];
   };
 }

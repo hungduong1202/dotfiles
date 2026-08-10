@@ -47,6 +47,13 @@ clean:
 	nix-collect-garbage -d
 	brew cleanup
 
+## Dọn dẹp cache hệ thống để tiết kiệm ổ cứng
+gc:
+	sudo -v
+	nix-collect-garbage -d
+	sudo nix-collect-garbage -d
+	brew cleanup
+
 ## Update flake inputs
 update:
 	nix flake update
