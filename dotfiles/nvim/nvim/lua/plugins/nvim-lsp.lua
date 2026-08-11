@@ -89,8 +89,7 @@ return {
 							event.buf
 						)
 					then
-						local highlight_augroup =
-							vim.api.nvim_create_augroup("user-lsp-highlight", { clear = false })
+						local highlight_augroup = vim.api.nvim_create_augroup("user-lsp-highlight", { clear = false })
 						vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
 							buffer = event.buf,
 							group = highlight_augroup,
@@ -213,7 +212,6 @@ return {
 				"docker_compose_language_service",
 				--- prisma-language-server (nvim-lspconfig client name is `prismals`, not `prisma`)
 				"prismals",
-				"nil_ls",
 			}
 
 			local to_enable = vim.list_extend(vim.tbl_keys(servers), mason_lsp_names)
