@@ -60,7 +60,7 @@ return {
       -- BlinkTree
       { "<C-e>", "<cmd>BlinkTree reveal<cr>", desc = "Reveal current file in tree" },
       { "<leader>E", "<cmd>BlinkTree toggle<cr>", desc = "Toggle file tree" },
-      { "<leader>e", "<cmd>BlinkTree toggle-focus<cr>", desc = "Toggle file tree focus" },
+      { "<leader>fe", "<cmd>BlinkTree toggle-focus<cr>", desc = "Toggle file tree focus" },
     },
     opts = {
       chartoggle = { enabled = true },

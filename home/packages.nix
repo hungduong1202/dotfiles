@@ -47,6 +47,8 @@ in {
     eza
     btop
     tealdeer
+    yazi
+    fastfetch
 
     # 🧠 Dev
     git
@@ -64,9 +66,10 @@ in {
     # nodejs_22 # Managed by mise
     flutter
 
-    # LSP
+    # LSP & Formatters
     alejandra
     nil
+    ruff
 
     # 🧰 Extra
     sqlite

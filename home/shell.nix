@@ -40,6 +40,10 @@
     "-" = "cd -";
     m = "make";
     md = "make deploy";
+    zi = "z -i";
+    y = "yazi";
+    ff = "fastfetch";
+    lg = "lazygit";
   };
 
   programs.fzf = {

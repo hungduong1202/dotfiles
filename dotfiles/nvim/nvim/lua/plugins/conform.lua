@@ -42,7 +42,7 @@ return {
 			html = { "prettierd", "prettier", stop_after_first = true },
 			markdown = { "prettierd", "prettier", stop_after_first = true },
 			yaml = { "yamlfmt", "prettierd", "prettier", stop_after_first = true },
-			python = { "isort", "black" },
+			python = { "ruff_organize_imports", "ruff_format" },
 			sh = { "beautysh" },
 			prisma = { "prettierd", "prettier", stop_after_first = true },
 			nix = { "alejandra", "nixfmt", stop_after_first = true },

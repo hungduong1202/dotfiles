@@ -1,6 +1,4 @@
-if false then
-	return {}
-end
+-- Set `enabled = false` inside plugin spec below if you want to disable transparent background.
 return {
 	"xiyaowong/transparent.nvim",
 	lazy = false,

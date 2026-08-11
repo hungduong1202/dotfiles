@@ -168,6 +168,23 @@ return {
 						},
 					},
 				},
+				pyright = {
+					settings = {
+						pyright = {
+							disableOrganizeImports = true, -- Use Ruff's import organizer
+						},
+						python = {
+							analysis = {
+								ignore = { "*" }, -- Use Ruff for linting diagnostics
+							},
+						},
+					},
+				},
+				ruff = {
+					on_attach = function(client, _)
+						client.server_capabilities.hoverProvider = false -- Use Pyright's hover provider
+					end,
+				},
 			}
 
 			for name, sconfig in pairs(servers) do
@@ -194,8 +211,6 @@ return {
 				"bashls",
 				"dockerls",
 				"docker_compose_language_service",
-				"pyright",
-				"ruff",
 				--- prisma-language-server (nvim-lspconfig client name is `prismals`, not `prisma`)
 				"prismals",
 				"nil_ls",
@@ -223,8 +238,6 @@ return {
 				"docker-compose-language-service",
 				"pyright",
 				"ruff",
-				"black",
-				"isort",
 				"debugpy",
 				"prisma-language-server",
 				"prettier",
