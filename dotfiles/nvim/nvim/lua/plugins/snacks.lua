@@ -52,11 +52,92 @@ return {
 			notifier = { enabled = true },
 			quickfile = { enabled = true },
 			scratch = { enabled = true },
+			scroll = { enabled = true }, -- smooth scrolling
 			terminal = { enabled = true },
 			words = { enabled = true },
+			zen = {
+				toggles = { dim = true, git_signs = false, diagnostics = false },
+				win = { width = 100 },
+			},
 		}
 	end,
+	config = function(_, opts)
+		require("snacks").setup(opts)
+
+		-- LSP progress in the notifier (replaces fidget.nvim)
+		vim.api.nvim_create_autocmd("LspProgress", {
+			group = vim.api.nvim_create_augroup("user-lsp-progress", { clear = true }),
+			callback = function(ev)
+				local value = ev.data.params.value
+				if type(value) ~= "table" or not value.kind then
+					return
+				end
+				local msg = ("[%s] %s"):format(value.title or "", value.message or "")
+				vim.notify(vim.trim(msg), vim.log.levels.INFO, {
+					id = "lsp_progress_" .. ev.data.client_id,
+					title = "LSP",
+					timeout = value.kind == "end" and 2000 or false,
+					icon = value.kind == "end" and " " or "󰔟 ",
+				})
+			end,
+		})
+
+		-- Toggles (shown in which-key with their state)
+		Snacks.toggle.option("wrap", { name = "Wrap" }):map("<leader>uw")
+		Snacks.toggle.option("spell", { name = "Spelling" }):map("<leader>us")
+		Snacks.toggle.option("relativenumber", { name = "Relative Number" }):map("<leader>uL")
+		Snacks.toggle.diagnostics():map("<leader>ud")
+		Snacks.toggle.treesitter():map("<leader>uT")
+		Snacks.toggle.dim():map("<leader>uD")
+		Snacks.toggle.zen():map("<leader>z")
+		Snacks.toggle({
+			name = "Format on Save",
+			get = function()
+				return vim.g.autoformat ~= false
+			end,
+			set = function(state)
+				vim.g.autoformat = state
+			end,
+		}):map("<leader>uf")
+	end,
 	keys = {
+		-- Git
+		{
+			"<leader>gs",
+			function()
+				Snacks.picker.git_status()
+			end,
+			desc = "Git Status",
+		},
+		{
+			"<leader>gl",
+			function()
+				Snacks.picker.git_log()
+			end,
+			desc = "Git Log",
+		},
+		{
+			"<leader>gf",
+			function()
+				Snacks.picker.git_log_file()
+			end,
+			desc = "Git Log (file)",
+		},
+		{
+			"<leader>gb",
+			function()
+				Snacks.picker.git_branches()
+			end,
+			desc = "Git Branches",
+		},
+		{
+			"<leader>gB",
+			function()
+				Snacks.gitbrowse()
+			end,
+			mode = { "n", "x" },
+			desc = "Git Browse (open in browser)",
+		},
 		{
 			"<leader>gg",
 			function()

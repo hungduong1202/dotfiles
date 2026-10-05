@@ -52,10 +52,8 @@ vim.opt.tabstop = 4
 -- how many spaces when pressing tab
 vim.opt.softtabstop = 4
 
--- indentation options
-vim.opt.smarttab = true
+-- indentation (treesitter indentexpr takes over where available, see plugins/treesitter.lua)
 vim.opt.smartindent = true
-vim.opt.autoindent = true
 
 -- Sets how neovim will display certain whitespace characters in the editor.
 vim.opt.list = true
@@ -75,16 +73,8 @@ vim.opt.scrolloff = 10
 -- See `:help 'confirm'`
 vim.opt.confirm = true
 
--- [[ Basic Autocommands ]]
---  See `:help lua-guide-autocommands`
-
--- Highlight when yanking (copying) text
---  Try it with `yap` in normal mode
---  See `:help vim.hl.on_yank()`
-vim.api.nvim_create_autocmd("TextYankPost", {
-	desc = "Highlight when yanking (copying) text",
-	group = vim.api.nvim_create_augroup("highlight-yank", { clear = true }),
-	callback = function()
-		vim.hl.on_yank()
-	end,
-})
+-- Folding: treesitter foldexpr is set per buffer (plugins/treesitter.lua); open all folds by default
+vim.opt.foldlevel = 99
+vim.opt.foldlevelstart = 99
+vim.opt.foldtext = ""
+vim.opt.fillchars = { fold = " ", foldopen = "", foldclose = "", foldsep = " ", eob = " " }

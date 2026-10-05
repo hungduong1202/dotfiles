@@ -1,55 +1,82 @@
+-- nvim-treesitter `main` branch: setup() only honors install_dir; highlighting / indent / folds are
+-- enabled per buffer below. The plugin does not support lazy-loading.
+local parsers = {
+	-- vim / docs
+	"bash",
+	"diff",
+	"gitcommit",
+	"git_rebase",
+	"lua",
+	"luadoc",
+	"markdown",
+	"markdown_inline",
+	"query",
+	"regex",
+	"vim",
+	"vimdoc",
+	-- data / config
+	"dockerfile",
+	"json",
+	"make",
+	"nix",
+	"sql",
+	"toml",
+	"yaml",
+	-- languages
+	"c",
+	"cpp",
+	"objc",
+	"dart",
+	"python",
+	"rust",
+	"php",
+	"blade",
+	-- web
+	"css",
+	"graphql",
+	"html",
+	"javascript",
+	"jsdoc",
+	"prisma",
+	"svelte",
+	"tsx",
+	"typescript",
+	"vue",
+}
+
 return {
 	"nvim-treesitter/nvim-treesitter",
+	branch = "main",
 	lazy = false,
 	build = ":TSUpdate",
-	opts = {
-		ensure_installed = {
-			"bash",
-			"c",
-			"diff",
-			"html",
-			"lua",
-			"luadoc",
-			"markdown",
-			"markdown_inline",
-			"query",
-			"vim",
-			"vimdoc",
-			"rust",
-			"regex",
-			"php",
-			"blade",
-			"javascript",
-			"typescript",
-			"css",
-			"json",
-			"prisma",
-			"tsx",
-			"nix",
-			"cpp",
-			"objc",
-		},
-	},
-	config = function(_, opts)
-		-- nvim-treesitter rewrite (main): setup() only honors install_dir; old keys like
-		-- ensure_installed / highlight / indent are ignored — install parsers explicitly and
-		-- call vim.treesitter.start() per buffer (see plugin README).
-		require("nvim-treesitter").setup({})
+	config = function()
+		local ts = require("nvim-treesitter")
+		ts.setup({})
 
-		local langs = opts.ensure_installed or {}
-		if #langs > 0 then
-			require("nvim-treesitter").install(langs)
+		-- Only install what's missing (install() is async; avoids re-checking on every startup)
+		local installed = ts.get_installed()
+		local missing = vim.tbl_filter(function(lang)
+			return not vim.list_contains(installed, lang)
+		end, parsers)
+		if #missing > 0 then
+			ts.install(missing)
 		end
 
-		local group = vim.api.nvim_create_augroup("nvim-treesitter-filetype", { clear = true })
 		vim.api.nvim_create_autocmd("FileType", {
-			group = group,
-			pattern = "*",
-			callback = function()
-				if not pcall(vim.treesitter.start) then
+			group = vim.api.nvim_create_augroup("user-treesitter", { clear = true }),
+			callback = function(ev)
+				if not pcall(vim.treesitter.start, ev.buf) then
 					return
 				end
-				vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+				local lang = vim.treesitter.language.get_lang(vim.bo[ev.buf].filetype)
+				-- Treesitter indent only where the parser ships an indents query; otherwise keep the default
+				if lang and vim.treesitter.query.get(lang, "indents") then
+					vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+				end
+				if lang and vim.treesitter.query.get(lang, "folds") then
+					vim.wo.foldmethod = "expr"
+					vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+				end
 			end,
 		})
 	end,

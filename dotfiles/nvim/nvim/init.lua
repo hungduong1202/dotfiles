@@ -5,11 +5,9 @@
 / /___/ /_/ / /_/ /  __/ /_/ / /_/ (__  )   / __  / /_/ / 
 \____/\____/\__,_/\___/\____/ .___/____/   /_/ /_/\___\_\ 
                            /_/
-
-
 --]]
-
 
 require("config.options")
 require("config.keymaps")
+require("config.autocmds")
 require("config.lazy")

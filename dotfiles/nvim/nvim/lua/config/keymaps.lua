@@ -3,36 +3,31 @@ local map = vim.keymap.set
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
+-- NOTE: this shadows `;` (repeat last f/t motion); `,` still repeats it backwards
 map("n", ";", ":", { desc = "CMD enter command mode" })
 
--- BUFFER
-map("n", "<S-l>", "<cmd>bnext<CR>", { desc = "Next buffer" })
-
-map("n", "<S-h>", "<cmd>bprev<CR>", { desc = "Prev buffer" })
-
+-- Buffers (<S-h>/<S-l> cycle through bufferline, see plugins/ui.lua)
 map("n", "<leader>bb", "<C-^>", { desc = "Alternate buffer" })
+map("n", "<leader>bo", function()
+	Snacks.bufdelete.other()
+end, { desc = "Close other buffers" })
 
-local function close_other_buffers()
-	local current = vim.api.nvim_get_current_buf()
+-- Clear search highlight
+map("n", "<Esc>", "<cmd>nohlsearch<CR>")
 
-	for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-		if buf ~= current and vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].buflisted then
-			vim.api.nvim_buf_delete(buf, { force = false })
-		end
-	end
-end
+-- Diagnostics
+map("n", "<leader>xq", vim.diagnostic.setloclist, { desc = "Diagnostics to location list" })
+map("n", "<leader>xd", vim.diagnostic.open_float, { desc = "Line diagnostics" })
 
-map("n", "<leader>bo", close_other_buffers, { desc = "Close other buffers" })
+-- Move selection (Alt-based mappings are taken by AeroSpace)
+map("v", "J", ":m '>+1<cr>gv=gv", { desc = "Move selection down", silent = true })
+map("v", "K", ":m '<-2<cr>gv=gv", { desc = "Move selection up", silent = true })
 
-map("n", "<leader>uw", "<cmd>set wrap!<cr>", { desc = "Toggle wrap!" })
+-- Keep selection when indenting
+map("v", "<", "<gv")
+map("v", ">", ">gv")
 
--- Clear highlights on search when pressing <Esc> in normal mode
---  See `:help hlsearch`
-vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>")
+map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
 
---Diagnostic keymaps
-vim.keymap.set("n", "<leader>xq", vim.diagnostic.setloclist, { desc = "Open diagnostic [Q]uickfix list" })
-
-vim.keymap.set("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
-
--- <C-h/j/k/l> window/tmux-pane navigation is handled by nvim-tmux-navigation (plugins/nvim-tmux.lua)
+-- <C-h/j/k/l> window/tmux-pane navigation is handled by nvim-tmux-navigation (plugins/editor.lua)
+-- UI toggles (<leader>u*) are defined with Snacks.toggle (plugins/snacks.lua)

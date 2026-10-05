@@ -1,0 +1,45 @@
+-- Debugging. Dart/Flutter adapters are registered by flutter-tools (plugins/lang/flutter.lua).
+return {
+	{
+		"mfussenegger/nvim-dap",
+		dependencies = {
+			{
+				"rcarriga/nvim-dap-ui",
+				dependencies = { "nvim-neotest/nvim-nio" },
+				opts = {},
+				config = function(_, opts)
+					local dap, dapui = require("dap"), require("dapui")
+					dapui.setup(opts)
+					dap.listeners.after.event_initialized["dapui_config"] = dapui.open
+					dap.listeners.before.event_terminated["dapui_config"] = dapui.close
+					dap.listeners.before.event_exited["dapui_config"] = dapui.close
+				end,
+			},
+			{
+				-- Uses debugpy installed by mason-tool-installer (plugins/lsp.lua)
+				"mfussenegger/nvim-dap-python",
+				config = function()
+					require("dap-python").setup("debugpy-adapter")
+				end,
+			},
+		},
+		-- stylua: ignore
+		keys = {
+			{ "<leader>dc", function() require("dap").continue() end, desc = "Start / Continue" },
+			{ "<leader>do", function() require("dap").step_over() end, desc = "Step Over" },
+			{ "<leader>di", function() require("dap").step_into() end, desc = "Step Into" },
+			{ "<leader>dO", function() require("dap").step_out() end, desc = "Step Out" },
+			{ "<leader>db", function() require("dap").toggle_breakpoint() end, desc = "Toggle Breakpoint" },
+			{ "<leader>dB", function() require("dap").set_breakpoint(vim.fn.input("Breakpoint condition: ")) end, desc = "Conditional Breakpoint" },
+			{ "<leader>dr", function() require("dap").repl.toggle() end, desc = "Toggle REPL" },
+			{ "<leader>dl", function() require("dap").run_last() end, desc = "Run Last" },
+			{ "<leader>dt", function() require("dap").terminate() end, desc = "Terminate" },
+			{ "<leader>du", function() require("dapui").toggle() end, desc = "Toggle Debug UI" },
+			{ "<leader>de", function() require("dapui").eval() end, mode = { "n", "x" }, desc = "Eval" },
+			{ "<F5>", function() require("dap").continue() end, desc = "Debug: Start / Continue" },
+			{ "<F10>", function() require("dap").step_over() end, desc = "Debug: Step Over" },
+			{ "<F11>", function() require("dap").step_into() end, desc = "Debug: Step Into" },
+			{ "<F12>", function() require("dap").step_out() end, desc = "Debug: Step Out" },
+		},
+	},
+}
