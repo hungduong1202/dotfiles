@@ -94,6 +94,7 @@
       # ====== FIX TRUE COLOR (Đặc biệt cho Neovim) ======
       set-option -sa terminal-overrides ",xterm*:Tc"
       set-option -g focus-events on
+      set -g allow-passthrough on # image protocols (snacks.image) inside tmux
       set-option -g renumber-windows on # Tự động đánh lại số khi có 1 window bị đóng
 
       # ====== SPLIT WINDOWS ======

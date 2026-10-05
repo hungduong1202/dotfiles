@@ -1,9 +1,6 @@
 local theme = "catppuccin"
 
 return {
-	{ "rebelot/kanagawa.nvim", lazy = true, priority = 1000 },
-	{ "folke/tokyonight.nvim", lazy = true, priority = 1000 },
-	{ "embark-theme/vim", name = "embark", lazy = true, priority = 1000 },
 	{
 		"catppuccin/nvim",
 		name = "catppuccin",
@@ -11,6 +8,8 @@ return {
 		priority = 1000,
 		opts = {
 			flavour = "mocha",
+			transparent_background = true, -- replaces transparent.nvim
+			float = { transparent = true },
 		},
 		config = function(_, opts)
 			require("catppuccin").setup(opts)

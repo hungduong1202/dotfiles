@@ -26,6 +26,8 @@ return {
 			"prisma",
 			"tsx",
 			"nix",
+			"cpp",
+			"objc",
 		},
 	},
 	config = function(_, opts)

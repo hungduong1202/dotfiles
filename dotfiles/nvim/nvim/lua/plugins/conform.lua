@@ -5,7 +5,7 @@ return {
 	cmd = { "ConformInfo" },
 	keys = {
 		{
-			"<leader>f",
+			"<leader>cf",
 			function()
 				require("conform").format({ async = true, lsp_format = "fallback" })
 			end,
@@ -46,6 +46,10 @@ return {
 			sh = { "beautysh" },
 			prisma = { "prettierd", "prettier", stop_after_first = true },
 			nix = { "alejandra", "nixfmt", stop_after_first = true },
+			c = { "clang-format" },
+			cpp = { "clang-format" },
+			objc = { "clang-format" },
+			objcpp = { "clang-format" },
 		},
 	},
 }

@@ -13,9 +13,10 @@
         python = "3.12";
         uv = "0.11.28";
         rust = "stable";
-        dotnet = "latest";
         poetry = "latest";
         java = "corretto-17";
+        julia = "latest";
+        "npm:@nestjs/cli" = "latest";
       };
 
       settings = {

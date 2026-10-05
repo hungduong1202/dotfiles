@@ -21,9 +21,8 @@
         "flakes"
       ];
 
-      # substituers that will be considered before the official ones(https://cache.nixos.org)
+      # extra substituters; https://cache.nixos.org is appended automatically by nix-darwin
       substituters = [
-        "https://mirror.sjtu.edu.cn/nix-channels/store"
         "https://nix-community.cachix.org"
       ];
       trusted-public-keys = [

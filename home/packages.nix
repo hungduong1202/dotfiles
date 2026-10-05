@@ -1,10 +1,9 @@
 {
   pkgs,
+  pkgs-unstable,
   inputs,
   ...
-}: let
-  unstable = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
-in {
+}: {
   home.packages = with pkgs; [
     # 📦 Archive (curl, wget, aria2 installed via Homebrew for better macOS compat)
     zip
@@ -51,13 +50,11 @@ in {
     fastfetch
 
     # 🧠 Dev
-    git
     lazygit
-    unstable.tree-sitter
+    pkgs-unstable.tree-sitter
     statix
 
-    # 🧱 Build
-    gcc
+    # 🧱 Build (C compiler: Apple clang from Xcode — do not add gcc, it shadows `cc`)
     cmake
     pkg-config
 
@@ -80,9 +77,9 @@ in {
     ffmpeg
 
     llvm_18
+    clang-tools
+    ninja
     ascii-image-converter
-
-    nodePackages."@nestjs/cli"
 
     # 🤖 AI
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.antigravity-cli

@@ -4,10 +4,18 @@
   ...
 }: {
   # Declarative PATH management (replaces manual export in initContent)
+  home.sessionVariables = {
+    ANDROID_HOME = "$HOME/Library/Android/sdk";
+    CARGO_TARGET_DIR = "$HOME/cargo-target";
+  };
+
   home.sessionPath = [
     "$HOME/bin"
     "$HOME/.local/bin"
     "$HOME/go/bin"
+    "$HOME/Library/Android/sdk/platform-tools"
+    "$HOME/Library/Android/sdk/cmdline-tools/latest/bin"
+    "$HOME/Library/Android/sdk/emulator"
   ];
 
   programs.zsh = {
@@ -21,7 +29,6 @@
 
     initContent = ''
       setopt AUTO_CD
-      export CARGO_TARGET_DIR=~/cargo-target
     '';
   };
 

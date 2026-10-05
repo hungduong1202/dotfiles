@@ -1,7 +1,7 @@
 return {
 	"akinsho/bufferline.nvim",
 	event = "VeryLazy",
-	dependencies = "nvim-tree/nvim-web-devicons",
+	dependencies = "nvim-mini/mini.icons",
 	config = function()
 		require("bufferline").setup({})
 	end,

@@ -8,14 +8,6 @@
   #
   ##################################################################################################################
 
-  # the nixConfig here only affects the flake itself, not the system configuration!
-  nixConfig = {
-    substituters = [
-      "https://mirror.sjtu.edu.cn/nix-channels/store"
-      "https://cache.nixos.org"
-    ];
-  };
-
   # This is the standard format for flake.nix. `inputs` are the dependencies of the flake,
   # Each item in `inputs` will be passed as a parameter to the `outputs` function after being pulled and built.
   inputs = {
@@ -41,7 +33,6 @@
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
     };
-    # android-nixpkgs.url = "github:tadfisher/android-nixpkgs";
   };
 
   # The `outputs` function will return all the build results of the flake.
@@ -62,8 +53,13 @@
     userConfig = import ./config.nix;
     inherit (userConfig) username useremail system hostname;
 
+    pkgs-unstable = import nixpkgs-unstable {
+      inherit system;
+      config.allowUnfree = true;
+    };
+
     specialArgs = {
-      inherit inputs username useremail hostname;
+      inherit inputs username useremail hostname pkgs-unstable;
     };
   in {
     darwinConfigurations."${hostname}" = darwin.lib.darwinSystem {

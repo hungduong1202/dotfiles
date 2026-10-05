@@ -1,19 +1,27 @@
 return {
+	-- Lua LSP types for the Neovim API / plugins (feeds lua_ls + the blink `lazydev` source)
+	{
+		"folke/lazydev.nvim",
+		ft = "lua",
+		opts = {
+			library = {
+				{ path = "${3rd}/luv/library", words = { "vim%.uv" } },
+				{ path = "snacks.nvim", words = { "Snacks" } },
+			},
+		},
+	},
 	-- 1. Cấu hình blink.cmp (Autocomplete Engine)
 	{
 		"saghen/blink.cmp",
 		event = "InsertEnter",
 		version = "1.*", -- Sử dụng bản v1 ổn định
-		dependencies = {
-			"folke/lazydev.nvim",
-			{ "saghen/blink.lib", lazy = true },
-		},
+		dependencies = { "folke/lazydev.nvim" },
 		---@module 'blink.cmp'
 		---@type blink.cmp.Config
 		opts = {
 			keymap = {
 				preset = "default",
-				["<Enter>"] = { "accept", "fallback" },
+				["<CR>"] = { "accept", "fallback" },
 				["<Tab>"] = { "snippet_forward", "fallback" },
 				["<S-Tab>"] = { "snippet_backward", "fallback" },
 			},

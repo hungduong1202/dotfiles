@@ -22,7 +22,9 @@ end
 
 return {
 	"folke/snacks.nvim",
-	event = "VimEnter",
+	-- must load at startup: bigfile/quickfile/dashboard hook into the first buffer
+	lazy = false,
+	priority = 1000,
 	opts = function()
 		return {
 			bigfile = { enabled = true },
@@ -43,6 +45,7 @@ return {
 				sections = dashboard_sections(),
 			},
 			image = { enabled = true },
+			input = { enabled = true },
 			indent = { enabled = true },
 			lazygit = { enabled = true },
 			picker = { enabled = true },
@@ -54,28 +57,141 @@ return {
 		}
 	end,
 	keys = {
-		{ "<leader>gg", function() Snacks.lazygit() end, desc = "[L]azy[G]it" },
-		{ "<leader>un", function() Snacks.notifier.hide() end, desc = "Dismiss All Notifications" },
-		{ "<c-/>", function() Snacks.terminal() end, desc = "Toggle Terminal", mode = { "n", "t" } },
-		{ "<c-_>", function() Snacks.terminal() end, desc = "which_key_ignore" },
-		{ "]]", function() Snacks.words.jump(vim.v.count1) end, desc = "Next Reference", mode = { "n", "t" } },
-		{ "[[", function() Snacks.words.jump(-vim.v.count1) end, desc = "Prev Reference", mode = { "n", "t" } },
-		{ "<leader>e", function() Snacks.explorer() end, desc = "File Explorer" },
-		{ "<leader><space>", function() Snacks.picker.smart() end, desc = "Smart Find Files" },
-		{ "<leader>sg", function() Snacks.picker.grep() end, desc = "[S]earch by [G]rep" },
+		{
+			"<leader>gg",
+			function()
+				Snacks.lazygit()
+			end,
+			desc = "[L]azy[G]it",
+		},
+		{
+			"<leader>bd",
+			function()
+				Snacks.bufdelete()
+			end,
+			desc = "Delete Buffer (keep layout)",
+		},
+		{
+			"<leader>un",
+			function()
+				Snacks.notifier.hide()
+			end,
+			desc = "Dismiss All Notifications",
+		},
+		{
+			"<c-/>",
+			function()
+				Snacks.terminal()
+			end,
+			desc = "Toggle Terminal",
+			mode = { "n", "t" },
+		},
+		{
+			"<c-_>",
+			function()
+				Snacks.terminal()
+			end,
+			desc = "which_key_ignore",
+		},
+		{
+			"]]",
+			function()
+				Snacks.words.jump(vim.v.count1)
+			end,
+			desc = "Next Reference",
+		},
+		{
+			"[[",
+			function()
+				Snacks.words.jump(-vim.v.count1)
+			end,
+			desc = "Prev Reference",
+		},
+		{
+			"<leader>e",
+			function()
+				Snacks.explorer()
+			end,
+			desc = "File Explorer",
+		},
+		{
+			"<leader><space>",
+			function()
+				Snacks.picker.smart()
+			end,
+			desc = "Smart Find Files",
+		},
+		{
+			"<leader>sg",
+			function()
+				Snacks.picker.grep()
+			end,
+			desc = "[S]earch by [G]rep",
+		},
 		{
 			"<leader>sn",
-			function() Snacks.picker.files({ cwd = vim.fn.stdpath("config") }) end,
+			function()
+				Snacks.picker.files({ cwd = vim.fn.stdpath("config") })
+			end,
 			desc = "[S]earch [N]eovim files",
 		},
-		{ "<leader>sf", function() Snacks.picker.files() end, desc = "[S]earch [F]iles" },
-		{ "<leader>sp", function() Snacks.picker.pickers() end, desc = "[S]earch [P]ickers" },
-		{ "<leader>s.", function() Snacks.picker.recent() end, desc = "[S]earch Recent Files ('.' for repeat)" },
-		{ "<leader>sk", function() Snacks.picker.keymaps() end, desc = "[S]earch [K]eymaps" },
-		{ "<leader>sw", function() Snacks.picker.grep_word() end, desc = "[S]earch current [W]ord", mode = { "n", "x" } },
-		{ "<leader>sh", function() Snacks.picker.help() end, desc = "[S]earch [H]elp" },
-		{ "<leader>sd", function() Snacks.picker.diagnostics() end, desc = "[S]earch [D]iagnostics" },
-		{ "<leader>s/", function() Snacks.picker.grep_buffers() end, desc = "[S]earch [/] in Open Files" },
+		{
+			"<leader>sf",
+			function()
+				Snacks.picker.files()
+			end,
+			desc = "[S]earch [F]iles",
+		},
+		{
+			"<leader>sp",
+			function()
+				Snacks.picker.pickers()
+			end,
+			desc = "[S]earch [P]ickers",
+		},
+		{
+			"<leader>s.",
+			function()
+				Snacks.picker.recent()
+			end,
+			desc = "[S]earch Recent Files ('.' for repeat)",
+		},
+		{
+			"<leader>sk",
+			function()
+				Snacks.picker.keymaps()
+			end,
+			desc = "[S]earch [K]eymaps",
+		},
+		{
+			"<leader>sw",
+			function()
+				Snacks.picker.grep_word()
+			end,
+			desc = "[S]earch current [W]ord",
+			mode = { "n", "x" },
+		},
+		{
+			"<leader>sh",
+			function()
+				Snacks.picker.help()
+			end,
+			desc = "[S]earch [H]elp",
+		},
+		{
+			"<leader>sd",
+			function()
+				Snacks.picker.diagnostics()
+			end,
+			desc = "[S]earch [D]iagnostics",
+		},
+		{
+			"<leader>s/",
+			function()
+				Snacks.picker.grep_buffers()
+			end,
+			desc = "[S]earch [/] in Open Files",
+		},
 		{
 			"<leader>/",
 			function()

@@ -1,10 +1,8 @@
 {
-  pkgs,
+  pkgs-unstable,
   config,
-  inputs,
   ...
 }: let
-  unstable = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
   dotfiles = "${config.home.homeDirectory}/nix-config/dotfiles";
 in {
   # 🧠 Neovim
@@ -12,7 +10,7 @@ in {
     enable = true;
     defaultEditor = true;
     vimAlias = true;
-    package = unstable.neovim-unwrapped;
+    package = pkgs-unstable.neovim-unwrapped;
   };
 
   # Multiple nvim configs using NVIM_APPNAME (Neovim >= 0.9)

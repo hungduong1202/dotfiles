@@ -7,14 +7,12 @@
   #
   #  Install all apps and packages here.
   #
-  # TODO Feel free to modify this file to fit your needs.
+  #TODO: Feel free to modify this file to fit your needs.
   #
   ##########################################################################
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
-  nixpkgs.config.allowUnsupportedSystem = true;
-  nixpkgs.config.android_sdk.accept_license = true;
 
   # Install packages from nix's official package repository.
   #
@@ -33,7 +31,6 @@
     nerd-fonts.meslo-lg
     nerd-fonts.fira-code
   ];
-  environment.variables.EDITOR = "nvim";
 
   # TODO To make this work, homebrew need to be installed manually, see https://brew.sh
   #
@@ -43,10 +40,12 @@
     enable = true;
 
     onActivation = {
-      autoUpdate = true; # Fetch the newest stable branch of Homebrew's git repo
-      upgrade = true; # Upgrade outdated casks, formulae, and App Store apps
-      # 'zap': uninstalls all formulae(and related files) not listed in the generated Brewfile
-      cleanup = "zap";
+      # Keep activation fast & reproducible — upgrade manually via `make brew-upgrade`
+      autoUpdate = false;
+      upgrade = false;
+      # "uninstall"/"zap" make nix-darwin pass `brew bundle --cleanup`, which newer Homebrew rejects
+      # ("Calling the `--cleanup` switch is disabled"). Remove unlisted packages manually instead.
+      cleanup = "none";
     };
 
     # Applications to install from Mac App Store using mas.
@@ -72,6 +71,7 @@
       "aria2" # download tool
       "httpie" # http client
       "mole"
+      "xcode-build-server" # BSP for clangd on Xcode projects (not in nixpkgs)
     ];
 
     # `brew install --cask`

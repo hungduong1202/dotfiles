@@ -2,7 +2,7 @@
 HOSTNAME := $(shell nix eval --raw --file config.nix hostname 2>/dev/null || echo "HUNGDUONG-MAC")
 NIX_FLAGS := --extra-experimental-features 'nix-command flakes'
 
-.PHONY: build check fmt dry-run test deploy switch clean
+.PHONY: build check fmt dry-run test deploy switch clean gc update brew-upgrade help
 
 # ─── Test Commands (no sudo needed) ───────────────────────────────
 
@@ -44,19 +44,23 @@ switch:
 ## Remove build artifacts
 clean:
 	rm -f result
-	nix-collect-garbage -d
-	brew cleanup
 
 ## Dọn dẹp cache hệ thống để tiết kiệm ổ cứng
+## (keeps generations from the last 7 days so rollback still works)
 gc:
 	sudo -v
-	nix-collect-garbage -d
-	sudo nix-collect-garbage -d
+	nix-collect-garbage --delete-older-than 7d
+	sudo nix-collect-garbage --delete-older-than 7d
 	brew cleanup
 
 ## Update flake inputs
 update:
 	nix flake update
+
+## Upgrade Homebrew formulae/casks (activation no longer auto-upgrades)
+brew-upgrade:
+	brew update
+	brew upgrade
 
 ## Show available commands
 help:
@@ -75,4 +79,7 @@ help:
 	@echo ""
 	@echo "Utilities:"
 	@echo "  clean     Remove build artifacts"
+	@echo "  gc        Garbage-collect (keep last 7 days)"
+	@echo "  update    Update flake inputs"
+	@echo "  brew-upgrade  Upgrade Homebrew packages"
 	@echo "  help      Show this help"

@@ -58,6 +58,10 @@
           "if".app-id = "com.1password.1password";
           run = "layout floating";
         }
+        {
+          "if".app-id = "cc.ffitch.shottr";
+          run = "layout floating";
+        }
 
         # Floating dialog popups (Open, Save, Settings, Find, Replace, Confirm...)
         {
@@ -77,6 +81,10 @@
         {
           "if".app-id = "com.mitchellh.ghostty";
           run = "move-node-to-workspace S";
+        }
+        {
+          "if".app-id = "com.postmanlabs.mac";
+          run = "move-node-to-workspace F";
         }
       ];
 

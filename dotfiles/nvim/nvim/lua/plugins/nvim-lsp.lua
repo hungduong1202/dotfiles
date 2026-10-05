@@ -18,20 +18,6 @@ return {
 			"saghen/blink.cmp",
 		},
 		config = function()
-			---@param names string[]
-			---@return string[]
-			local function dedupe(names)
-				local seen = {}
-				local out = {}
-				for _, n in ipairs(names) do
-					if not seen[n] then
-						seen[n] = true
-						out[#out + 1] = n
-					end
-				end
-				return out
-			end
-
 			vim.api.nvim_create_autocmd("LspAttach", {
 				group = vim.api.nvim_create_augroup("user-lsp-attach", { clear = true }),
 				callback = function(event)
@@ -53,10 +39,10 @@ return {
 						})
 					end, "[C]ode Source [A]ction", { "n", "x" })
 					map("<leader>cd", vim.lsp.buf.hover, "[C]ode [D]ocumentation", { "n", "x" })
-					map("gr", function()
+					map("grr", function()
 						Snacks.picker.lsp_references()
 					end, "[G]oto [R]eferences")
-					map("gI", function()
+					map("gri", function()
 						Snacks.picker.lsp_implementations()
 					end, "[G]oto [I]mplementation")
 					map("gd", function()
@@ -65,12 +51,12 @@ return {
 					map("gD", function()
 						Snacks.picker.lsp_declarations()
 					end, "[G]oto [D]eclaration")
-					map("<leader>ds", function()
+					map("<leader>cs", function()
 						Snacks.picker.lsp_symbols()
-					end, "Open [D]ocument [S]ymbols")
-					map("<leader>ws", function()
+					end, "[C]ode Document [S]ymbols")
+					map("<leader>cS", function()
 						Snacks.picker.lsp_workspace_symbols()
-					end, "Open [W]orkspace [S]ymbols")
+					end, "[C]ode Workspace [S]ymbols")
 					map("gt", function()
 						Snacks.picker.lsp_type_definitions()
 					end, "[G]oto [T]ype Definition")
@@ -139,25 +125,47 @@ return {
 
 			local capabilities = require("blink.cmp").get_lsp_capabilities()
 
-			--- Prefer Mason shim when present; otherwise `nil` from Nix (`pkgs.nil`) / PATH via `exepath`.
-			local nil_cmd = (function()
-				local candidates = {
-					vim.fs.joinpath(vim.fn.stdpath("data") --[[@as string]], "mason", "bin", "nil"),
-					vim.fn.exepath("nil"),
-				}
-				for _, p in ipairs(candidates) do
-					if p ~= "" and vim.fn.executable(p) == 1 then
-						return { p }
-					end
-				end
-				return nil
-			end)()
-
 			--- Servers with explicit `vim.lsp.config` (overrides / capabilities).
 			local servers = {
+				clangd = {
+					cmd = {
+						"clangd",
+						"--background-index",
+						"--clang-tidy",
+						"--header-insertion=iwyu",
+						"--completion-style=detailed",
+						"--function-arg-placeholders",
+						"--fallback-style=llvm",
+					},
+					init_options = {
+						usePlaceholders = true,
+						completeUnimported = true,
+						clangdFileStatus = true,
+					},
+				},
+				ts_ls = {
+					init_options = {
+						plugins = {
+							{
+								name = "@vue/typescript-plugin",
+								location = vim.fs.joinpath(
+									vim.fn.stdpath("data") --[[@as string]],
+									"mason",
+									"packages",
+									"vue-language-server",
+									"node_modules",
+									"@vue",
+									"language-server"
+								),
+								languages = { "vue" },
+							},
+						},
+					},
+					filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact", "vue" },
+				},
 				rust_analyzer = {},
 				intelephense = {},
-				nil_ls = nil_cmd and { cmd = nil_cmd } or {},
+				nil_ls = {}, -- `nil` binary comes from Nix (home/packages.nix)
 				lua_ls = {
 					settings = {
 						Lua = {
@@ -191,10 +199,8 @@ return {
 				vim.lsp.config(name, sconfig)
 			end
 
-			--- Mason package names map to these nvim-lspconfig / `:h lsp` client names.
 			--- Enabled with defaults from nvim-lspconfig (no extra `vim.lsp.config` needed).
-			local mason_lsp_names = {
-				"ts_ls",
+			local default_servers = {
 				"html",
 				"cssls",
 				"jsonls",
@@ -202,7 +208,7 @@ return {
 				"tailwindcss",
 				"emmet_language_server",
 				"svelte",
-				"volar",
+				"vue_ls",
 				"angularls",
 				"graphql",
 				"marksman",
@@ -210,59 +216,59 @@ return {
 				"bashls",
 				"dockerls",
 				"docker_compose_language_service",
-				--- prisma-language-server (nvim-lspconfig client name is `prismals`, not `prisma`)
 				"prismals",
 			}
 
-			local to_enable = vim.list_extend(vim.tbl_keys(servers), mason_lsp_names)
-			vim.lsp.enable(dedupe(to_enable))
+			vim.lsp.enable(vim.list_extend(vim.tbl_keys(servers), default_servers))
 
-			local ensure_installed = vim.list_extend(vim.tbl_keys(servers), {
+			--- Mason package names. Tools also provided by Nix (nil, ruff, alejandra, clangd,
+			--- clang-format — see home/packages.nix) are intentionally NOT installed here.
+			local ensure_installed = {
+				-- LSP
 				"typescript-language-server",
+				"vue-language-server",
 				"html-lsp",
 				"css-lsp",
 				"json-lsp",
 				"eslint-lsp",
 				"tailwindcss-language-server",
-				"emmet-ls",
+				"emmet-language-server",
 				"svelte-language-server",
-				"vue-language-server",
 				"angular-language-server",
 				"graphql-language-service-cli",
 				"marksman",
 				"yaml-language-server",
 				"bash-language-server",
-				"dockerls",
+				"dockerfile-language-server",
 				"docker-compose-language-service",
-				"pyright",
-				"ruff",
-				"debugpy",
 				"prisma-language-server",
+				"pyright",
+				"lua-language-server",
+				"rust-analyzer",
+				"intelephense",
+				-- Formatters (see conform.lua)
+				"prettierd",
 				"prettier",
 				"stylua",
 				"beautysh",
 				"yamlfmt",
-				"mdformat",
+				-- Linters
 				"eslint_d",
 				"stylelint",
 				"markdownlint",
 				"shellcheck",
 				"hadolint",
 				"yamllint",
-				"js-debug-adapter",
-				"dart-debug-adapter",
 				"actionlint",
+				-- Misc
+				"debugpy",
 				"jq",
 				"markdown-toc",
-				-- `nil` LSP: Mason builds from source and needs `cargo` — install via Nix (`pkgs.nil`) instead.
-				"alejandra",
-			})
+			}
 
 			require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
-			require("mason-lspconfig").setup({
-				ensure_installed = {},
-				automatic_installation = false,
-			})
+			-- Servers are enabled explicitly above via `vim.lsp.enable`.
+			require("mason-lspconfig").setup({ automatic_enable = false })
 		end,
 	},
 }
