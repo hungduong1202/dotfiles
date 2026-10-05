@@ -4,6 +4,8 @@
   inputs,
   ...
 }: {
+  # CLI tools with home-manager modules (bat, eza, btop, lazygit, yazi, fzf, zoxide, direnv)
+  # are enabled in home/shell.nix so they get shell integration + catppuccin theming.
   home.packages = with pkgs; [
     # 📦 Archive (curl, wget, aria2 installed via Homebrew for better macOS compat)
     zip
@@ -13,8 +15,6 @@
     zstd
     gnutar
     gzip
-    icu
-    zlib
 
     # 🔍 Search
     ripgrep
@@ -42,73 +42,46 @@
     # 🎨 CLI
     glow
     cowsay
-    bat
-    eza
-    btop
     tealdeer
-    yazi
     fastfetch
 
     # 🧠 Dev
-    lazygit
     pkgs-unstable.tree-sitter
     statix
+    deadnix
 
     # 🧱 Build (C compiler: Apple clang from Xcode — do not add gcc, it shadows `cc`)
+    # Libraries (zlib, icu, readline...) belong in per-project devShells / direnv, not in the profile.
     cmake
     pkg-config
+    ninja
 
-    # 🧪 Languages
-    # python3 # Managed by mise
-    # nodejs_22 # Managed by mise
+    # 🧪 Languages (node, python, rust, java... are managed by mise — home/mise.nix)
     flutter
 
-    # LSP & Formatters
+    # LSP & Formatters (shared by Neovim, see dotfiles/nvim/nvim/lua/plugins/lsp.lua)
     alejandra
     nil
     ruff
+    llvm_18
+    clang-tools
 
     # 🧰 Extra
     sqlite
-    readline
     rsync
     fswatch
     tree
     ffmpeg
-
-    llvm_18
-    clang-tools
-    ninja
     ascii-image-converter
 
     # 🤖 AI
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.antigravity-cli
 
     # 🛠 Custom Scripts
-    (pkgs.writeShellScriptBin "tmux-sessionizer" ''
-      #!/usr/bin/env bash
-      if [[ $# -eq 1 ]]; then
-          selected=$1
-      else
-          selected=$(find ~/ ~/Documents ~/Desktop -mindepth 1 -maxdepth 2 -type d 2>/dev/null | fzf)
-      fi
-      if [[ -z $selected ]]; then
-          exit 0
-      fi
-      selected_name=$(basename "$selected" | tr . _)
-      tmux_running=$(pgrep tmux)
-      if [[ -z $TMUX ]] && [[ -z $tmux_running ]]; then
-          tmux new-session -s $selected_name -c $selected
-          exit 0
-      fi
-      if ! tmux has-session -t=$selected_name 2> /dev/null; then
-          tmux new-session -ds $selected_name -c $selected
-      fi
-      if [[ -z $TMUX ]]; then
-          tmux attach-session -t $selected_name
-      else
-          tmux switch-client -t $selected_name
-      fi
-    '')
+    (pkgs.writeShellApplication {
+      name = "tmux-sessionizer";
+      runtimeInputs = [fd fzf tmux]; # pgrep comes from macOS
+      text = builtins.readFile ../scripts/tmux-sessionizer.sh;
+    })
   ];
 }

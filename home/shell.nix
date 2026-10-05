@@ -1,9 +1,5 @@
-{
-  config,
-  pkgs,
-  ...
-}: {
-  # Declarative PATH management (replaces manual export in initContent)
+_: {
+  # Declarative PATH management
   home.sessionVariables = {
     ANDROID_HOME = "$HOME/Library/Android/sdk";
     CARGO_TARGET_DIR = "$HOME/cargo-target";
@@ -25,7 +21,13 @@
     autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
 
-    history.size = 10000;
+    history = {
+      size = 50000;
+      save = 50000;
+      ignoreAllDups = true;
+      ignoreSpace = true; # commands starting with a space are not saved
+      share = true;
+    };
 
     initContent = ''
       setopt AUTO_CD
@@ -40,27 +42,50 @@
     nr = "npm run";
     ws = "cd ~/workspace";
     c = "clear";
-    ls = "eza --icons=always";
-    ll = "eza -l --icons=always";
-    la = "eza -la --icons=always";
     ".." = "cd ..";
     "-" = "cd -";
     m = "make";
     md = "make deploy";
-    zi = "z -i";
-    y = "yazi";
     ff = "fastfetch";
     lg = "lazygit";
+    # ls/ll/la come from programs.eza, zi from zoxide, y from yazi
   };
 
   programs.fzf = {
     enable = true;
     enableZshIntegration = true;
+    defaultCommand = "fd --type f --hidden --exclude .git";
+    fileWidgetCommand = "fd --type f --hidden --exclude .git";
+    changeDirWidgetCommand = "fd --type d --hidden --exclude .git";
   };
 
-  # Replaces manual `eval "$(zoxide init zsh)"` in initContent
   programs.zoxide = {
     enable = true;
     enableZshIntegration = true;
+  };
+
+  # Per-project environments: `use flake` / `use nix` in .envrc (nix-direnv caches evaluations)
+  programs.direnv = {
+    enable = true;
+    enableZshIntegration = true;
+    nix-direnv.enable = true;
+    config.global.hide_env_diff = true;
+  };
+
+  programs.eza = {
+    enable = true;
+    enableZshIntegration = true; # ls, ll, la, lt, lla aliases
+    icons = "always";
+    git = true;
+  };
+
+  programs.bat.enable = true;
+  programs.btop.enable = true;
+  programs.lazygit.enable = true;
+
+  programs.yazi = {
+    enable = true;
+    enableZshIntegration = true;
+    shellWrapperName = "y"; # `y` changes cwd to the directory yazi exits in
   };
 }

@@ -1,6 +1,6 @@
 # 🚀 macOS Dotfiles & System Configuration (`nix-darwin` + `home-manager`)
 
-A modular, declarative macOS system and user environment configuration built with **Nix**, **Nix-Darwin**, and **Home Manager**, featuring the **AeroSpace** tiling window manager, **Ghostty**, **Tmux**, **Mise**, and **Neovim multi-profile** architecture.
+A modular, declarative macOS system and user environment configuration built with **Nix**, **Nix-Darwin**, and **Home Manager**, featuring the **AeroSpace** tiling window manager, **Ghostty**, **Tmux**, **Mise**, **Neovim**, and a system-wide **Catppuccin Mocha** theme.
 
 ---
 
@@ -19,23 +19,26 @@ The repository follows a clean, modular Nix Flake architecture that strictly sep
 │   ├── aerospace.nix     # AeroSpace Tiling Window Manager & Keybindings
 │   ├── apps.nix          # Applications & CLI tools (Nixpkgs & Homebrew Cask/Brew/MAS)
 │   ├── host-users.nix    # Hostname, System User definitions & Permissions
-│   ├── jankyborders.nix  # Active window border highlighting (TokyoNight theme)
+│   ├── jankyborders.nix  # Active window border highlighting (Catppuccin mauve)
 │   ├── nix-core.nix      # Core Nix settings (Flakes, Binary Caches, Garbage Collection)
 │   └── system.nix        # macOS System Defaults (Dock, Finder, Trackpad, TouchID sudo)
 │
 ├── home/                 # Home-Manager User Modules (User environment settings)
 │   ├── default.nix       # Home-Manager entrypoint
-│   ├── shell.nix         # Zsh, Shell Aliases (y, ff, zi, lg...), Zoxide, FZF
+│   ├── shell.nix         # Zsh, aliases, Zoxide, FZF, direnv, eza, bat, btop, lazygit, yazi
 │   ├── packages.nix      # CLI/Dev tools (yazi, fastfetch...), Custom scripts (tmux-sessionizer)
-│   ├── editors.nix       # Neovim multi-profile architecture via NVIM_APPNAME
+│   ├── editors.nix       # Neovim (config symlinked from dotfiles/nvim/nvim)
 │   ├── git.nix           # Git, Git-LFS, Delta diff viewer
 │   ├── starship.nix      # Starship Prompt customization
 │   ├── tmux.nix          # Native Nix Tmux + Catppuccin Mocha + Resurrect/Continuum
 │   ├── mise.nix          # Mise Version Manager (Node, Python, Rust, Java, Dotnet, etc.)
-│   └── ghostty.nix       # Ghostty Terminal configuration (TokyoNight Glassmorphism)
+│   ├── ghostty.nix       # Ghostty Terminal configuration (Glassmorphism)
+│   └── theme.nix         # catppuccin/nix: Catppuccin Mocha for all supported programs
+│
+├── scripts/              # Shell scripts packaged with writeShellApplication (tmux-sessionizer)
 │
 └── dotfiles/             # Raw dotfiles symlinked into `$HOME/.config`
-    └── nvim/             # Neovim profiles: custom (`nvim`), `lazynvim`, `nvchad`
+    └── nvim/nvim/        # Neovim config (lazy.nvim): lua/{config,plugins,custom}, after/lsp/
 ```
 
 ---
@@ -43,9 +46,8 @@ The repository follows a clean, modular Nix Flake architecture that strictly sep
 ## ✨ Key Features
 
 - 🖥️ **AeroSpace Tiling Window Manager**: Keyboard-driven window management with Vim keybindings (`Alt+H/J/K/L`) and multi-monitor workspace switching (`QWERT` for Main Monitor, `ASDFG` for Secondary Monitor).
-- 🎨 **Visual Aesthetics & Active Border**: `JankyBorders` highlights the active window using TokyoNight accents. `Ghostty` terminal features background blur (Glassmorphism) paired with the `Starship` prompt.
-- 📝 **Neovim Multi-Profile Architecture**: Run multiple isolated Neovim configurations (`nvim`, `lazyvim`, `nvchad`) simultaneously using Neovim 0.9+ `NVIM_APPNAME` support.
-- ⚡ **Modern Neovim Plugins**: Includes `blink.cmp` (Rust-based completion engine), `folke/snacks.nvim` (picker, explorer, terminal, lazygit, dashboard), `render-markdown.nvim`, `todo-comments.nvim`, and custom Flutter Clean Architecture code generation commands.
+- 🎨 **Unified Theme**: Catppuccin Mocha everywhere via [`catppuccin/nix`](https://github.com/catppuccin/nix) (Ghostty, tmux, delta, bat, btop, lazygit, yazi, fzf, starship, eza) plus Neovim and `JankyBorders` (mauve accent). `Ghostty` uses background blur (Glassmorphism).
+- ⚡ **Modern Neovim Plugins**: Includes `blink.cmp` (Rust-based completion engine), `folke/snacks.nvim` (picker, explorer, terminal, lazygit, dashboard), native `vim.lsp.config` with per-server overrides in `after/lsp/`, `nvim-lint`, `nvim-dap`, `render-markdown.nvim`, and custom Flutter Clean Architecture code generation commands (`<leader>fp`).
 - 📂 **Terminal File Manager & Tools**: Powered by `yazi` (Rust-based file manager with image previews), `fastfetch`, `eza`, `bat`, `ripgrep`, and `zoxide`.
 - 🔄 **Tmux Automation**: Integrated `tmux-sessionizer` for `fzf`-driven project workspace switching, paired with automatic session save & restore (`tmux-resurrect` + `tmux-continuum`).
 - 🛠️ **Language Version Management with `mise`**: Declaratively manages Node.js, Python, Rust, Java, Dotnet, and UV runtimes without cluttering system paths.
@@ -98,8 +100,9 @@ make deploy
 | `make build` | Builds the system derivation to `./result` without applying changes. |
 | `make check` | Validates flake syntax and outputs. |
 | `make fmt` | Formats all Nix files using `alejandra`. |
-| `make dry-run` | Shows what would change without performing a switch. |
-| `make test` | Runs the full verification pipeline: `fmt` ➔ `check` ➔ `build` ➔ `dry-run`. |
+| `make lint` | Lints Nix files with `statix` + `deadnix`. |
+| `make dry-run` | Shows package changes between the running system and the new build (`nix store diff-closures`). |
+| `make test` | Runs the full verification pipeline: `fmt` ➔ `lint` ➔ `check` ➔ `build` ➔ `dry-run`. |
 | `make deploy` | Builds and applies (`darwin-rebuild switch`) configuration to macOS. |
 | `make switch` | Applies the latest build from `./result` without rebuilding. |
 | `make clean` | Removes `./result` build symlinks and cleans up package caches. |
@@ -119,18 +122,17 @@ make deploy
 - `Alt + Period (.)`: Focus next monitor.
 - `Alt + Shift + Space`: Toggle Floating / Tiling mode.
 - `Alt + Semicolon (;)`: Enter Resize Mode (`Esc` or `Enter` to exit).
+- `Alt + Shift + Semicolon`: Service Mode (`r` reset layout, `f` toggle float, `Esc` reload config).
 
 ### Terminal & Shell Aliases
 - `n` ➔ Launch default custom Neovim (`nvim`).
-- `lazyvim` ➔ Launch LazyVim profile (`NVIM_APPNAME=nvim-lazyvim`).
-- `nvchad` ➔ Launch NvChad profile (`NVIM_APPNAME=nvim-nvchad`).
-- `y` ➔ Launch `yazi` file manager.
+- `y` ➔ Launch `yazi` file manager (cd into the directory you exit in).
 - `ff` ➔ Run `fastfetch` system info display.
 - `zi` ➔ Interactive `zoxide` directory jumper (`fzf`).
 - `lg` ➔ Open `lazygit`.
-- `ls` / `ll` / `la` ➔ Modern file listing using `eza` with icons.
+- `ls` / `ll` / `la` / `lt` ➔ Modern file listing using `eza` with icons and git status.
 - `m` / `md` ➔ Short for `make` / `make deploy`.
-- `Ctrl + a` + `f` ➔ Launch `tmux-sessionizer` workspace picker.
+- `Ctrl + a` + `f` ➔ Launch `tmux-sessionizer` project picker in a popup (roots: `~/workspace`, `~/nix-config`, `~/Documents`, `~/Desktop`; override with `TMUX_SESSIONIZER_PATHS`).
 
 ---
 

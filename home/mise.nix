@@ -1,8 +1,4 @@
-{
-  pkgs,
-  lib,
-  ...
-}: {
+_: {
   programs.mise = {
     enable = true;
     enableZshIntegration = true;

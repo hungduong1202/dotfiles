@@ -35,8 +35,12 @@
       # "error: cannot link '/nix/store/.tmp-link-xxxxx-xxxxx' to '/nix/store/.links/xxxx': File exists"
       auto-optimise-store = false;
 
-      allow-import-from-derivation = false;
+      # catppuccin/nix reads its palettes / starship theme via import-from-derivation
+      allow-import-from-derivation = true;
     };
+
+    # Hard-link identical store files on a schedule (safe replacement for auto-optimise-store)
+    optimise.automatic = true;
 
     # do garbage collection weekly to keep disk usage low
     gc = {

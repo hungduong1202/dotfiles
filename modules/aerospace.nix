@@ -1,4 +1,18 @@
-{pkgs, ...}: {
+{lib, ...}: let
+  # QWERT live on the main monitor, ASDFG on the secondary one (fall back to main with 1 monitor)
+  mainWorkspaces = ["Q" "W" "E" "R" "T"];
+  secondaryWorkspaces = ["A" "S" "D" "F" "G"];
+  workspaces = mainWorkspaces ++ secondaryWorkspaces;
+
+  # Generate "alt-<key>" / "alt-shift-<key>" bindings for every workspace
+  workspaceBindings = lib.listToAttrs (lib.concatMap (ws: let
+      key = lib.toLower ws;
+    in [
+      (lib.nameValuePair "alt-${key}" "workspace ${ws}")
+      (lib.nameValuePair "alt-shift-${key}" "move-node-to-workspace ${ws}")
+    ])
+    workspaces);
+in {
   services.aerospace = {
     enable = true;
     settings = {
@@ -15,21 +29,12 @@
         outer.bottom = 8;
       };
 
-      # Auto-assign Workspaces when 2 monitors are connected (fallback to main when 1 monitor)
-      # Main monitor: Q, W, E, R, T
-      # Secondary monitor: A, S, D, F, G
-      workspace-to-monitor-force-assignment = {
-        "Q" = ["main" "secondary"];
-        "W" = ["main" "secondary"];
-        "E" = ["main" "secondary"];
-        "R" = ["main" "secondary"];
-        "T" = ["main" "secondary"];
-        "A" = ["secondary" "main"];
-        "S" = ["secondary" "main"];
-        "D" = ["secondary" "main"];
-        "F" = ["secondary" "main"];
-        "G" = ["secondary" "main"];
-      };
+      workspace-to-monitor-force-assignment =
+        lib.genAttrs mainWorkspaces (_: ["main" "secondary"])
+        // lib.genAttrs secondaryWorkspaces (_: ["secondary" "main"]);
+
+      # Keep the mouse on the focused monitor
+      on-focused-monitor-changed = ["move-mouse monitor-lazy-center"];
 
       # Default app workspace & floating assignments
       on-window-detected = [
@@ -63,9 +68,10 @@
           run = "layout floating";
         }
 
-        # Floating dialog popups (Open, Save, Settings, Find, Replace, Confirm...)
+        # Floating dialog popups: anchor the whole title so editor tabs like "settings.json" or
+        # "OpenAPI spec" don't match
         {
-          "if".window-title-regex-substring = "Open|Save|Preferences|Settings|Dialog|Find|Replace|Confirm|Alert|Warning|Prompt|Format|Go To";
+          "if".window-title-regex-substring = "^(Open|Save|Save As|Preferences|Settings|Find|Replace|Find and Replace|Confirm|Alert|Warning|Go To.*)$";
           run = "layout floating";
         }
 
@@ -88,58 +94,37 @@
         }
       ];
 
-      mode.main.binding = {
-        # Layout / Focus navigation
-        "alt-h" = "focus left";
-        "alt-j" = "focus down";
-        "alt-k" = "focus up";
-        "alt-l" = "focus right";
+      mode.main.binding =
+        workspaceBindings
+        // {
+          # Layout / Focus navigation
+          "alt-h" = "focus left";
+          "alt-j" = "focus down";
+          "alt-k" = "focus up";
+          "alt-l" = "focus right";
 
-        "alt-shift-h" = "move left";
-        "alt-shift-j" = "move down";
-        "alt-shift-k" = "move up";
-        "alt-shift-l" = "move right";
+          "alt-shift-h" = "move left";
+          "alt-shift-j" = "move down";
+          "alt-shift-k" = "move up";
+          "alt-shift-l" = "move right";
 
-        # Workspaces navigation (QWERT for Main, ASDFG for Secondary)
-        "alt-q" = "workspace Q";
-        "alt-w" = "workspace W";
-        "alt-e" = "workspace E";
-        "alt-r" = "workspace R";
-        "alt-t" = "workspace T";
-        "alt-a" = "workspace A";
-        "alt-s" = "workspace S";
-        "alt-d" = "workspace D";
-        "alt-f" = "workspace F";
-        "alt-g" = "workspace G";
+          # Monitor & Workspace switching helpers
+          "alt-tab" = "workspace-back-and-forth";
+          "alt-period" = "focus-monitor --wrap-around next";
+          "alt-shift-period" = "move-node-to-monitor --wrap-around next";
+          "alt-shift-tab" = "move-workspace-to-monitor --wrap-around next";
 
-        # Move node to workspace
-        "alt-shift-q" = "move-node-to-workspace Q";
-        "alt-shift-w" = "move-node-to-workspace W";
-        "alt-shift-e" = "move-node-to-workspace E";
-        "alt-shift-r" = "move-node-to-workspace R";
-        "alt-shift-t" = "move-node-to-workspace T";
-        "alt-shift-a" = "move-node-to-workspace A";
-        "alt-shift-s" = "move-node-to-workspace S";
-        "alt-shift-d" = "move-node-to-workspace D";
-        "alt-shift-f" = "move-node-to-workspace F";
-        "alt-shift-g" = "move-node-to-workspace G";
+          # Layout toggles & Resize
+          "alt-slash" = "layout tiles horizontal vertical";
+          "alt-comma" = "layout accordion horizontal vertical";
+          "alt-shift-space" = "layout floating tiling";
 
-        # Monitor & Workspace switching helpers
-        "alt-tab" = "workspace-back-and-forth";
-        "alt-period" = "focus-monitor --wrap-around next";
-        "alt-shift-period" = "move-node-to-monitor --wrap-around next";
-        "alt-shift-tab" = "move-workspace-to-monitor --wrap-around next";
-
-        # Layout toggles & Resize
-        "alt-slash" = "layout tiles horizontal vertical";
-        "alt-comma" = "layout accordion horizontal vertical";
-        "alt-shift-space" = "layout floating tiling";
-
-        # Quick Window Resize
-        "alt-minus" = "resize smart -50";
-        "alt-equal" = "resize smart +50";
-        "alt-semicolon" = "mode resize";
-      };
+          # Quick Window Resize
+          "alt-minus" = "resize smart -50";
+          "alt-equal" = "resize smart +50";
+          "alt-semicolon" = "mode resize";
+          "alt-shift-semicolon" = "mode service";
+        };
 
       # Dedicated Resize Mode
       mode.resize.binding = {
@@ -151,6 +136,14 @@
         "equal" = "resize smart +50";
         "enter" = "mode main";
         "esc" = "mode main";
+      };
+
+      # Service mode: recover from a messed up layout
+      mode.service.binding = {
+        "r" = ["flatten-workspace-tree" "mode main"]; # reset layout
+        "f" = ["layout floating tiling" "mode main"]; # toggle floating
+        "backspace" = ["close-all-windows-but-current" "mode main"];
+        "esc" = ["reload-config" "mode main"];
       };
     };
   };

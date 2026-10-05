@@ -1,4 +1,4 @@
-{pkgs, ...}:
+_:
 ###################################################################################
 #
 #  macOS's System configuration
@@ -55,9 +55,7 @@
     };
   };
 
-  environment.systemPackages = [pkgs.pam-reattach];
-
-  # Add ability to used TouchID for sudo authentication
+  # TouchID for sudo; `reattach` (pam-reattach, wired up by nix-darwin) makes it work inside tmux
   security.pam.services.sudo_local.touchIdAuth = true;
   security.pam.services.sudo_local.reattach = true;
 

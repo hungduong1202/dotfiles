@@ -29,6 +29,12 @@
       init.defaultBranch = "main";
       push.autoSetupRemote = true;
       pull.rebase = true;
+      rebase.autoStash = true;
+      fetch.prune = true;
+      rerere.enabled = true;
+      diff.algorithm = "histogram";
+      merge.conflictStyle = "zdiff3";
+      commit.verbose = true;
 
       alias = {
         br = "branch";
@@ -57,9 +63,11 @@
   programs.delta = {
     enable = true;
     enableGitIntegration = true;
+    # Colors / syntax theme come from catppuccin (home/theme.nix)
     options = {
-      features = "side-by-side line-numbers decorations";
-      syntax-theme = "Dracula";
+      side-by-side = true;
+      line-numbers = true;
+      navigate = true;
     };
   };
 }

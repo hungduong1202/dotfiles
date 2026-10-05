@@ -1,8 +1,4 @@
-{
-  username,
-  config,
-  ...
-}: {
+{username, ...}: {
   # import sub modules
   imports = [
     ./shell.nix
@@ -13,12 +9,13 @@
     ./tmux.nix
     ./mise.nix
     ./ghostty.nix
+    ./theme.nix
   ];
 
   # Home Manager needs a bit of information about you and the
   # paths it should manage.
   home = {
-    username = username;
+    inherit username;
     homeDirectory = "/Users/${username}";
 
     # This value determines the Home Manager release that your

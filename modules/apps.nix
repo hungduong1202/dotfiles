@@ -22,7 +22,6 @@
   # Related Discussion: https://discourse.nixos.org/t/darwin-again/29331
   environment.systemPackages = with pkgs; [
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.gitnexus
-    just # use Justfile to simplify nix-darwin's commands
   ];
 
   # Cài đặt Fonts

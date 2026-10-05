@@ -1,0 +1,3 @@
+disabled = [
+  "repeated_keys", # dotted keys (programs.foo = ...) read better in modules
+]
