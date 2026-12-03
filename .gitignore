@@ -2,3 +2,4 @@ result
 dotfiles/nvim/nvim/nvim.log
 .DS_Store
 *.backup
+.pre-commit-config.yaml

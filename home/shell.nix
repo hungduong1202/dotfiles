@@ -94,6 +94,29 @@
     git = true;
   };
 
+  # Shell history in SQLite (cwd, exit code, duration). Ctrl-R opens atuin (bound after fzf's);
+  # Up arrow stays the plain zsh history. Local only: nothing is synced.
+  programs.atuin = {
+    enable = true;
+    enableZshIntegration = true;
+    flags = ["--disable-up-arrow"];
+    settings = {
+      auto_sync = false;
+      update_check = false;
+      style = "compact";
+      inline_height = 20;
+      filter_mode_shell_up_key_binding = "session";
+      enter_accept = false; # Enter puts the command on the prompt to edit; Tab too
+    };
+  };
+
+  # GitHub CLI. Remotes use SSH, and git keeps osxkeychain as its credential helper.
+  programs.gh = {
+    enable = true;
+    gitCredentialHelper.enable = false;
+    settings.git_protocol = "ssh";
+  };
+
   programs.bat.enable = true;
   programs.btop.enable = true;
   programs.lazygit.enable = true;
