@@ -1,4 +1,4 @@
-_: {
+{config, ...}: {
   # Declarative PATH management
   home.sessionVariables = {
     ANDROID_HOME = "$HOME/Library/Android/sdk";
@@ -72,6 +72,20 @@ _: {
     nix-direnv.enable = true;
     config.global.hide_env_diff = true;
   };
+
+  # `nh darwin switch` / `nh search` / `nh clean`: nicer build output (nom) + package diff (nvd).
+  # GC stays with nix.gc (modules/nix-core.nix), so nh's own clean service is not enabled.
+  programs.nh = {
+    enable = true;
+    flake = "${config.home.homeDirectory}/nix-config";
+  };
+
+  # command-not-found → "provided by nixpkgs#foo"; `, foo` runs a package without installing it
+  programs.nix-index = {
+    enable = true;
+    enableZshIntegration = true;
+  };
+  programs.nix-index-database.comma.enable = true;
 
   programs.eza = {
     enable = true;

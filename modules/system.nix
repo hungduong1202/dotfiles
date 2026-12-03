@@ -26,6 +26,7 @@ _:
         show-recents = false;
         mru-spaces = false; # don't rearrange spaces based on recent use
         tilesize = 48;
+        expose-group-apps = true;
       };
 
       finder = {
@@ -44,7 +45,18 @@ _:
         "com.apple.swipescrolldirection" = true; # natural scrolling
         ApplePressAndHoldEnabled = false; # allow key repeat for vim
         NSWindowResizeTime = 0.001; # speed up window resize animations
+        AppleKeyboardUIMode = 3; # Tab moves focus between all controls
+        # No smart typography / autocorrect in GUI text fields (breaks code & commands)
+        NSAutomaticSpellingCorrectionEnabled = false;
+        NSAutomaticCapitalizationEnabled = false;
+        NSAutomaticQuoteSubstitutionEnabled = false;
+        NSAutomaticDashSubstitutionEnabled = false;
+        NSAutomaticPeriodSubstitutionEnabled = false;
       };
+
+      # Recommended by AeroSpace: one Space across displays (more stable multi-monitor) and
+      # windows grouped by app in Mission Control. spans-displays needs a logout to take effect.
+      spaces.spans-displays = true;
 
       CustomUserPreferences = {
         "com.apple.desktopservices" = {

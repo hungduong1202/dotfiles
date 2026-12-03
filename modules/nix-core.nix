@@ -24,11 +24,18 @@
       # extra substituters; https://cache.nixos.org is appended automatically by nix-darwin
       substituters = [
         "https://nix-community.cachix.org"
+        "https://cache.numtide.com" # llm-agents (gitnexus, antigravity-cli)
       ];
       trusted-public-keys = [
         "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+        "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
       ];
       builders-use-substitutes = true;
+
+      # 500 MiB (default 64 MiB): avoids "download buffer is full" stalls on big updates
+      download-buffer-size = 524288000;
+      # Don't warn on every eval of this repo with uncommitted changes
+      warn-dirty = false;
 
       # Disable auto-optimise-store because of this issue:
       #   https://github.com/NixOS/nix/issues/7273

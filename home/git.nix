@@ -35,6 +35,14 @@
       diff.algorithm = "histogram";
       merge.conflictStyle = "zdiff3";
       commit.verbose = true;
+      rerere.autoUpdate = true;
+      push.followTags = true;
+      fetch.pruneTags = true;
+      branch.sort = "-committerdate";
+      tag.sort = "version:refname";
+      column.ui = "auto";
+      diff.colorMoved = "default";
+      help.autocorrect = "prompt";
 
       alias = {
         br = "branch";
@@ -48,6 +56,7 @@
 
       core = {
         editor = "nvim";
+        untrackedCache = true;
       };
     };
 

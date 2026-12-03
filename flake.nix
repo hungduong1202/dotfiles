@@ -22,6 +22,12 @@
     };
 
     llm-agents.url = "github:numtide/llm-agents.nix";
+
+    # Prebuilt nix-index database: command-not-found + `comma` (run any package without installing)
+    nix-index-database = {
+      url = "github:nix-community/nix-index-database";
+      inputs.nixpkgs.follows = "nixpkgs-darwin";
+    };
   };
 
   outputs = inputs @ {
@@ -30,6 +36,7 @@
     darwin,
     home-manager,
     catppuccin,
+    nix-index-database,
     ...
   }: let
     # User/host config — edit config.nix to customize
@@ -64,6 +71,7 @@
             imports = [
               ./home
               catppuccin.homeModules.catppuccin
+              nix-index-database.homeModules.nix-index
             ];
           };
           home-manager.backupFileExtension = "backup";

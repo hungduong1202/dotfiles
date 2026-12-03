@@ -63,7 +63,6 @@
     alejandra
     nil
     ruff
-    llvm_18
     clang-tools
     roslyn-ls # C# LSP (Microsoft.CodeAnalysis.LanguageServer)
 

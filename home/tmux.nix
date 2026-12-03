@@ -30,8 +30,9 @@
           {
             plugin = resurrect;
             extraConfig = ''
+              # No @resurrect-strategy-nvim: it expects ./Session.vim, but sessions are
+              # handled by persistence.nvim (<leader>qs) — resurrect just relaunches nvim.
               set -g @resurrect-capture-pane-contents 'on'
-              set -g @resurrect-strategy-nvim 'session'
             '';
           }
           {
@@ -68,6 +69,9 @@
       # ====== TRUE COLOR / IMAGES ======
       set -as terminal-features ",xterm-ghostty:RGB,xterm-256color:RGB"
       set -g allow-passthrough on # image protocols (snacks.image) inside tmux
+      # Pass modified keys (<C-/>, <C-Space>, <S-CR>...) through to nvim
+      set -s extended-keys on
+      set -as terminal-features ",xterm-ghostty:extkeys"
 
       # ====== SPLIT WINDOWS ======
       unbind %
