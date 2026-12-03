@@ -113,6 +113,7 @@ return {
 				{ "[", group = "Prev" },
 				{ "]", group = "Next" },
 				{ "g", group = "Goto" },
+				{ "gs", group = "Surround" },
 			},
 		},
 		keys = {

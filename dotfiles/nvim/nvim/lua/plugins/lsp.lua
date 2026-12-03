@@ -141,7 +141,8 @@ return {
 		"neovim/nvim-lspconfig",
 		event = { "BufReadPre", "BufNewFile" },
 		dependencies = {
-			{ "mason-org/mason.nvim", cmd = "Mason", opts = { PATH = "prepend" } },
+			-- "append": binaries from Nix / mise (clangd, ruff, roslyn, csharpier...) win over Mason's
+			{ "mason-org/mason.nvim", cmd = "Mason", opts = { PATH = "append" } },
 			"WhoIsSethDaniel/mason-tool-installer.nvim",
 			"saghen/blink.cmp", -- registers completion capabilities before servers start
 		},

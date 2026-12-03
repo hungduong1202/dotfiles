@@ -4,10 +4,6 @@ return {
 		pyright = {
 			disableOrganizeImports = true, -- Use Ruff's import organizer
 		},
-		python = {
-			analysis = {
-				ignore = { "*" }, -- Use Ruff for linting diagnostics
-			},
-		},
+		-- Pyright keeps type-checking diagnostics; style/lint diagnostics come from Ruff
 	},
 }

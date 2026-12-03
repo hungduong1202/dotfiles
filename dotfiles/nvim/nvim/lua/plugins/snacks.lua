@@ -203,6 +203,34 @@ return {
 			desc = "Smart Find Files",
 		},
 		{
+			"<leader>,",
+			function()
+				Snacks.picker.buffers()
+			end,
+			desc = "Buffers",
+		},
+		{
+			"<leader>sb",
+			function()
+				Snacks.picker.buffers()
+			end,
+			desc = "[S]earch [B]uffers",
+		},
+		{
+			"<leader>sR",
+			function()
+				Snacks.picker.resume()
+			end,
+			desc = "[S]earch [R]esume last picker",
+		},
+		{
+			"<leader>su",
+			function()
+				Snacks.picker.undo()
+			end,
+			desc = "[S]earch [U]ndo history",
+		},
+		{
 			"<leader>sg",
 			function()
 				Snacks.picker.grep()
