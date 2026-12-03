@@ -9,6 +9,7 @@ _: {
     "$HOME/bin"
     "$HOME/.local/bin"
     "$HOME/go/bin"
+    "$HOME/.dotnet/tools" # `dotnet tool install -g ...`
     "$HOME/Library/Android/sdk/platform-tools"
     "$HOME/Library/Android/sdk/cmdline-tools/latest/bin"
     "$HOME/Library/Android/sdk/emulator"

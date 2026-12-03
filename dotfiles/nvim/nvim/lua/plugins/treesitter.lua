@@ -26,6 +26,7 @@ local parsers = {
 	"c",
 	"cpp",
 	"objc",
+	"c_sharp",
 	"dart",
 	"python",
 	"rust",

@@ -1,4 +1,8 @@
-{lib, ...}: let
+{
+  lib,
+  pkgs-unstable,
+  ...
+}: let
   # QWERT live on the main monitor, ASDFG on the secondary one (fall back to main with 1 monitor)
   mainWorkspaces = ["Q" "W" "E" "R" "T"];
   secondaryWorkspaces = ["A" "S" "D" "F" "G"];
@@ -15,6 +19,7 @@
 in {
   services.aerospace = {
     enable = true;
+    package = pkgs-unstable.aerospace;
     settings = {
       accordion-padding = 30;
       default-root-container-layout = "tiles";

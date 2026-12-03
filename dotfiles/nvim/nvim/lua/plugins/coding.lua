@@ -95,6 +95,7 @@ return {
 					cpp = { "clang-format" },
 					objc = { "clang-format" },
 					objcpp = { "clang-format" },
+					cs = { "csharpier" }, -- from mise (home/mise.nix)
 					-- dart: formatted by dartls via lsp_format = "fallback"
 				},
 			}

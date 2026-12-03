@@ -56,7 +56,7 @@
     pkg-config
     ninja
 
-    # 🧪 Languages (node, python, rust, java... are managed by mise — home/mise.nix)
+    # 🧪 Languages (node, python, rust, java, dotnet... are managed by mise — home/mise.nix)
     flutter
 
     # LSP & Formatters (shared by Neovim, see dotfiles/nvim/nvim/lua/plugins/lsp.lua)
@@ -65,6 +65,7 @@
     ruff
     llvm_18
     clang-tools
+    roslyn-ls # C# LSP (Microsoft.CodeAnalysis.LanguageServer)
 
     # 🧰 Extra
     sqlite
@@ -78,6 +79,10 @@
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.antigravity-cli
 
     # 🛠 Custom Scripts
+    # .NET debug adapter for nvim-dap. Wrapped because the package dumps ~70 DLLs into bin/
+    (pkgs.writeShellScriptBin "netcoredbg" ''
+      exec ${pkgs.netcoredbg}/bin/netcoredbg "$@"
+    '')
     (pkgs.writeShellApplication {
       name = "tmux-sessionizer";
       runtimeInputs = [fd fzf tmux]; # pgrep comes from macOS

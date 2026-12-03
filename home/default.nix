@@ -10,6 +10,7 @@
     ./mise.nix
     ./ghostty.nix
     ./theme.nix
+    ./docker.nix
   ];
 
   # Home Manager needs a bit of information about you and the

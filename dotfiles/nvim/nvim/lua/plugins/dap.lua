@@ -1,4 +1,5 @@
 -- Debugging. Dart/Flutter adapters are registered by flutter-tools (plugins/lang/flutter.lua).
+-- .NET uses netcoredbg from Nix (home/packages.nix).
 return {
 	{
 		"mfussenegger/nvim-dap",
@@ -23,6 +24,33 @@ return {
 				end,
 			},
 		},
+		config = function()
+			local dap = require("dap")
+			dap.adapters.coreclr = {
+				type = "executable",
+				command = "netcoredbg",
+				args = { "--interpreter=vscode" },
+			}
+			dap.configurations.cs = {
+				{
+					type = "coreclr",
+					name = "Launch (pick dll)",
+					request = "launch",
+					program = function()
+						-- Build first (`dotnet build`), then pick bin/Debug/<tfm>/<Project>.dll
+						return vim.fn.input("Path to dll: ", vim.fn.getcwd() .. "/bin/Debug/", "file")
+					end,
+					cwd = "${workspaceFolder}",
+					stopAtEntry = false,
+				},
+				{
+					type = "coreclr",
+					name = "Attach to process",
+					request = "attach",
+					processId = require("dap.utils").pick_process,
+				},
+			}
+		end,
 		-- stylua: ignore
 		keys = {
 			{ "<leader>dc", function() require("dap").continue() end, desc = "Start / Continue" },

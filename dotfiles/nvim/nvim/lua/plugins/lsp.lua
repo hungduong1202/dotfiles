@@ -24,6 +24,7 @@ local servers = {
 	"ruff", -- from Nix (home/packages.nix)
 	"lua_ls",
 	"nil_ls", -- from Nix (home/packages.nix)
+	"roslyn_ls", -- C#, from Nix (home/packages.nix); SDK from mise
 	"bashls",
 	-- config / docs
 	"yamlls",
@@ -33,7 +34,8 @@ local servers = {
 	"docker_compose_language_service",
 }
 
---- Mason packages. Tools provided by Nix (nil, ruff, alejandra, clangd, clang-format) are intentionally absent.
+--- Mason packages. Tools provided by Nix (nil, ruff, alejandra, clangd, clang-format,
+--- roslyn-ls, netcoredbg) are intentionally absent.
 local ensure_installed = {
 	-- LSP
 	"typescript-language-server",
