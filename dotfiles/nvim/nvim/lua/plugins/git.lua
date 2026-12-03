@@ -70,4 +70,22 @@ return {
 			end,
 		},
 	},
+
+	-- Diff / merge-conflict / file-history views (3-way merge layout for conflicts)
+	{
+		"sindrets/diffview.nvim",
+		cmd = { "DiffviewOpen", "DiffviewFileHistory" },
+		opts = {
+			enhanced_diff_hl = true,
+			view = { merge_tool = { layout = "diff3_mixed" } },
+		},
+		keys = {
+			{ "<leader>gd", "<cmd>DiffviewOpen<cr>", desc = "Diffview (working tree)" },
+			{ "<leader>gD", "<cmd>DiffviewOpen origin/HEAD...HEAD<cr>", desc = "Diffview (branch vs origin)" },
+			{ "<leader>gh", "<cmd>DiffviewFileHistory %<cr>", desc = "File history (Diffview)" },
+			{ "<leader>gH", "<cmd>DiffviewFileHistory<cr>", desc = "Repo history (Diffview)" },
+			{ "<leader>gh", ":DiffviewFileHistory<cr>", mode = "x", desc = "Selection history (Diffview)" },
+			{ "<leader>gq", "<cmd>DiffviewClose<cr>", desc = "Close Diffview" },
+		},
+	},
 }
