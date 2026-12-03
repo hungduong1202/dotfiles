@@ -75,6 +75,7 @@ local ensure_installed = {
 	"stylelint",
 	-- Debug adapters (plugins/dap.lua)
 	"debugpy",
+	"js-debug-adapter",
 }
 
 local function on_attach(event)

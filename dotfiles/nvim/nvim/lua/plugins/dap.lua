@@ -1,5 +1,6 @@
 -- Debugging. Dart/Flutter adapters are registered by flutter-tools (plugins/lang/flutter.lua).
--- .NET uses netcoredbg from Nix (home/packages.nix).
+-- .NET uses netcoredbg from Nix (home/packages.nix); JS/TS uses js-debug-adapter from Mason.
+-- A project's .vscode/launch.json is picked up too (nvim-dap reads it on `continue`).
 return {
 	{
 		"mfussenegger/nvim-dap",
@@ -16,6 +17,8 @@ return {
 					dap.listeners.before.event_exited["dapui_config"] = dapui.close
 				end,
 			},
+			-- Variable values inline while stopped
+			{ "theHamsta/nvim-dap-virtual-text", opts = {} },
 			{
 				-- Uses debugpy installed by mason-tool-installer (plugins/lsp.lua)
 				"mfussenegger/nvim-dap-python",
@@ -50,6 +53,46 @@ return {
 					processId = require("dap.utils").pick_process,
 				},
 			}
+
+			-- Node / TypeScript (Node 23.6+ runs .ts directly via type stripping)
+			dap.adapters["pwa-node"] = {
+				type = "server",
+				host = "localhost",
+				port = "${port}",
+				executable = { command = "js-debug-adapter", args = { "${port}" } },
+			}
+			dap.adapters.node = dap.adapters["pwa-node"] -- launch.json files written for VS Code use "node"
+			local js_configs = {
+				{
+					type = "pwa-node",
+					request = "launch",
+					name = "Launch current file",
+					program = "${file}",
+					cwd = "${workspaceFolder}",
+					sourceMaps = true,
+				},
+				{
+					-- e.g. `nest start --debug`, `node --inspect`, `npm run start:debug`
+					type = "pwa-node",
+					request = "attach",
+					name = "Attach to :9229",
+					port = 9229,
+					cwd = "${workspaceFolder}",
+					sourceMaps = true,
+					restart = true,
+				},
+				{
+					type = "pwa-node",
+					request = "attach",
+					name = "Attach (pick process)",
+					processId = require("dap.utils").pick_process,
+					cwd = "${workspaceFolder}",
+					sourceMaps = true,
+				},
+			}
+			for _, ft in ipairs({ "javascript", "typescript", "javascriptreact", "typescriptreact" }) do
+				dap.configurations[ft] = js_configs
+			end
 		end,
 		-- stylua: ignore
 		keys = {

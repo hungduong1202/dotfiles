@@ -52,7 +52,7 @@ return {
 			notifier = { enabled = true },
 			quickfile = { enabled = true },
 			scratch = { enabled = true },
-			scroll = { enabled = true }, -- smooth scrolling
+			scroll = { enabled = false }, -- off: smear-cursor (plugins/ui.lua) already animates jumps
 			terminal = { enabled = true },
 			words = { enabled = true },
 			zen = {
